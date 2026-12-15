@@ -14,8 +14,8 @@ android {
         applicationId = "com.freedomfighter.readersaudio"
         minSdk = 29
         targetSdk = 34
-        versionCode = 20
-        versionName = "1.11.0"
+        versionCode = 21
+        versionName = "1.11.1"
     }
 
     buildTypes { release { isMinifyEnabled = false } }
