@@ -1,6 +1,13 @@
 package com.freedomfighter.readersaudio.ui
 
+import android.content.Context
+import android.provider.OpenableColumns
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.rememberCoroutineScope
+import com.freedomfighter.readers.speech.share.ModelFiles
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -83,8 +90,8 @@ class Nav {
     fun home() { while (stack.size > 1) stack.removeAt(stack.size - 1) }
 }
 
-/** The sibling app that holds a model, by name: the two share their models by file descriptor. */
-fun siblingName(pkg: String): String = if (pkg.endsWith("readersrecorder")) "Recorder" else "Audio Player"
+/** The sibling app that holds a model, by name: the apps share their models by file descriptor. */
+fun siblingName(ctx: Context, pkg: String): String = ModelFiles.siblingDisplayName(ctx, pkg)
 
 fun speedLabel(f: Float): String = (if (f == f.toInt().toFloat()) f.toInt().toString() else f.toString()) + "×"
 
@@ -536,7 +543,37 @@ fun SettingsScreen(nav: Nav, app: App) {
         Column(Modifier.fillMaxSize()) {
             ScreenTitle(stringResource(R.string.settings), onBack = { nav.pop() })
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+                var importingModel by remember { mutableStateOf(false) }
+                var importModelMsg by remember { mutableStateOf("") }
+                val scope = rememberCoroutineScope()
+                val pickModel = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+                    if (uri == null) return@rememberLauncherForActivityResult
+                    importingModel = true
+                    importModelMsg = ""
+                    scope.launch {
+                        val slot = withContext(Dispatchers.IO) {
+                            val hint = runCatching {
+                                context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+                                    if (c.moveToFirst()) c.getString(0) else null
+                                }
+                            }.getOrNull()
+                            ModelFiles.importLocalUri(context, uri, hint)
+                        }
+                        importingModel = false
+                        importModelMsg = if (slot != null) context.getString(R.string.local_model_imported, slot)
+                        else context.getString(R.string.local_model_unrecognised)
+                    }
+                }
                 Small(stringResource(R.string.transcripts_hint), Modifier.padding(horizontal = rowPadH).padding(top = 16.dp, bottom = 4.dp), maxLines = 5)
+                TextRow(
+                    stringResource(R.string.import_local_model),
+                    secondary = when {
+                        importingModel -> stringResource(R.string.importing_local_model)
+                        importModelMsg.isNotBlank() -> importModelMsg
+                        else -> stringResource(R.string.import_local_model_hint)
+                    },
+                    onClick = if (importingModel) null else ({ pickModel.launch(arrayOf("*/*")) }),
+                )
                 Rule(Modifier.padding(vertical = 8.dp))
                 TextRow(themeName(s.theme), secondary = stringResource(R.string.colours)) { app.prefs.nextTheme() }
                 TextRow(when (s.textSize) { TextSize.SMALL -> "S"; TextSize.MEDIUM -> "M"; TextSize.LARGE -> "L" }, secondary = stringResource(R.string.text_size)) {
@@ -625,7 +662,7 @@ fun TranscribeSheet(item: Item, activity: MainActivity, onDismiss: () -> Unit) {
                 }
                 TextRow(
                     stringResource(R.string.summary_on_phone), inverted = points && summaryHere,
-                    secondary = if (sharedFrom != null) stringResource(R.string.model_shared, siblingName(sharedFrom)) else "${SummaryModel.MB} MB$pointsState",
+                    secondary = if (sharedFrom != null) stringResource(R.string.model_shared, siblingName(context, sharedFrom)) else "${SummaryModel.MB} MB$pointsState",
                     size = typo.title,
                 ) {
                     if (summaryHere) { points = !points; activity.app.prefs.setSummaryOnPhone(points) }

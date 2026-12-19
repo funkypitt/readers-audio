@@ -98,4 +98,9 @@
     <string name="language_heard">idioma que se oye: %1$s</string>
     <string name="language_heard_chosen">idioma que se oye: %1$s — elegido: %2$s</string>
     <string name="language_confirm">idioma por confirmar</string>
+    <string name="import_local_model">importar un archivo de modelo local (.bin / .gguf)…</string>
+    <string name="importing_local_model">importando archivo de modelo…</string>
+    <string name="import_local_model_hint">instala Whisper, Qwen o Gemma sin red desde una copia archivada</string>
+    <string name="local_model_imported">modelo importado: %1$s</string>
+    <string name="local_model_unrecognised">archivo no reconocido (se esperaba un modelo Whisper .bin o Qwen/Gemma .gguf completo)</string>
 </resources>

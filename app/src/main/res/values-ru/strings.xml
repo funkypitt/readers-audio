@@ -99,4 +99,9 @@
     <string name="language_heard">слышен язык: %1$s</string>
     <string name="language_heard_chosen">слышен язык: %1$s — выбран: %2$s</string>
     <string name="language_confirm">подтвердите язык</string>
+    <string name="import_local_model">импортировать локальный файл модели (.bin / .gguf)…</string>
+    <string name="importing_local_model">импорт файла модели…</string>
+    <string name="import_local_model_hint">устанавливает Whisper, Qwen или Gemma офлайн из сохранённой копии</string>
+    <string name="local_model_imported">модель импортирована: %1$s</string>
+    <string name="local_model_unrecognised">файл не распознан (ожидается полная модель Whisper .bin или Qwen/Gemma .gguf)</string>
 </resources>
